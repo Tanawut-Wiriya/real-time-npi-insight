@@ -10,7 +10,7 @@ export async function saveFeedback(input: unknown): Promise<SaveResult> {
   try {
     const before = await fetchNpiData();
     if (before.filter((row) => row.No === data.no).length !== 1) {
-      return { ok: false, message: "ไม่พบหมายเลขแถวที่ตรงกันเพียงรายการเดียว กรุณารีเฟรชข้อมูล" };
+      return { ok: false, message: "Could not find exactly one matching row number. Refresh the data." };
     }
     const response = await fetch(DATA_URL, {
       method: "POST",
@@ -20,28 +20,28 @@ export async function saveFeedback(input: unknown): Promise<SaveResult> {
       signal: AbortSignal.timeout(30_000),
     });
     if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
-      return { ok: false, message: "ยังยืนยันการบันทึกไม่ได้ กรุณารีเฟรชเพื่อตรวจสอบข้อมูลและการ Deploy doPost" };
+      return { ok: false, message: "Could not verify the save. Check the data and Apps Script doPost deployment, then refresh." };
     }
     const result: unknown = await response.json();
     if (!result || typeof result !== "object" || Array.isArray(result)) {
-      return { ok: false, message: "Google Apps Script ส่งผลตอบกลับไม่ถูกต้อง กรุณารีเฟรชข้อมูล" };
+      return { ok: false, message: "Google Apps Script returned an invalid response. Refresh the data." };
     }
     const payload = result as Record<string, unknown>;
     if (payload.error === "unauthorized") {
-      return { ok: false, message: "รหัสยืนยันไม่ถูกต้อง หรือยังไม่ได้ตั้ง WRITE_TOKEN ใน Google Apps Script" };
+      return { ok: false, message: "Invalid confirmation code, or WRITE_TOKEN is not configured in Google Apps Script." };
     }
     if (payload.ok !== true || payload.error) {
-      return { ok: false, message: "บันทึกไม่สำเร็จ กรุณาตรวจสอบ doPost ชื่อแท็บ Raw data และหัวคอลัมน์ใน Google Sheet" };
+      return { ok: false, message: "Save failed. Check the doPost handler, the Raw data tab, and the column headers in Google Sheets." };
     }
     const after = await fetchNpiData();
     const saved = after.find((row) => row.No === data.no);
     const expectedFeedback = data.updates["Customer feedback"].replace(/^[:\s]+/, "").trim();
     const expectedRemark = data.updates["Remark customer feedback"].trim();
     if (!saved || saved.CustomerFeedback !== expectedFeedback || saved.FeedbackRemark !== expectedRemark) {
-      return { ok: false, message: "Google Apps Script ตอบรับแล้ว แต่ข้อมูลที่อ่านกลับยังไม่ตรง กรุณารีเฟรชและตรวจสอบ Sheet ก่อนบันทึกซ้ำ" };
+      return { ok: false, message: "Google Apps Script acknowledged the update, but the read-back does not match. Refresh and verify the Sheet before trying again." };
     }
     return { ok: true };
   } catch {
-    return { ok: false, message: "ยังยืนยันการบันทึกไม่ได้ กรุณารีเฟรชเพื่อตรวจสอบข้อมูลก่อนลองใหม่" };
+    return { ok: false, message: "Could not verify the save. Refresh and check the data before trying again." };
   }
 }

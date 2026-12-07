@@ -58,7 +58,7 @@ async function fetchAll(): Promise<{ rawData: RawRow[]; asmlRawData: RawRow[] }>
   });
 
   if (!response.ok) {
-    throw new Error(`แหล่งข้อมูลตอบกลับด้วย HTTP ${response.status}`);
+    throw new Error(`The data source returned HTTP ${response.status}.`);
   }
 
   const contentType = response.headers.get("content-type")?.toLowerCase() ?? "";
@@ -67,10 +67,10 @@ async function fetchAll(): Promise<{ rawData: RawRow[]; asmlRawData: RawRow[] }>
       response.url.includes("accounts.google.com") || response.url.includes("/signin/");
     if (redirectedToLogin) {
       throw new Error(
-        "Google Apps Script ต้องอนุญาตการเข้าถึง Web App เป็น Anyone โปรดตรวจสอบ Deployment แล้วลองใหม่",
+        "Google Apps Script must allow access to the web app for anyone. Check the deployment and try again.",
       );
     }
-    throw new Error("แหล่งข้อมูลไม่ได้ส่ง JSON โปรดตรวจสอบ URL และการ Deploy ของ Google Apps Script");
+    throw new Error("The data source did not return JSON. Check the URL and Google Apps Script deployment.");
   }
 
   const body = await response.text();
@@ -78,17 +78,17 @@ async function fetchAll(): Promise<{ rawData: RawRow[]; asmlRawData: RawRow[] }>
   try {
     json = JSON.parse(body);
   } catch {
-    throw new Error("ข้อมูลจาก Google Apps Script ไม่ใช่ JSON ที่ถูกต้อง");
+    throw new Error("Google Apps Script returned invalid JSON.");
   }
 
   if (Array.isArray(json)) return { rawData: json as RawRow[], asmlRawData: [] };
   if (!json || typeof json !== "object") {
-    throw new Error("โครงสร้างข้อมูลจาก Google Apps Script ไม่ถูกต้อง");
+    throw new Error("Google Apps Script returned an invalid data structure.");
   }
 
   const object = json as Record<string, unknown>;
   if (typeof object.error === "string") {
-    throw new Error(`Google Apps Script: ${object.error}`);
+    throw new Error("Google Apps Script returned an error. Check the deployment and try again.");
   }
 
   return {

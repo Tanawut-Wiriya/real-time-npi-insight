@@ -6,4 +6,4 @@
 - [ ] Verify a real authorized save to Google Sheet — requires the user to enter WRITE_TOKEN in the app; no live credential available for testing.
 - [x] Keep rows in their source order after Approval changes.
 - [x] Use gray highlights for recently changed Update version, Reject, and Stop Business rows.
-- [x] เปลี่ยน favicon เป็นโลโก้ NPI
+- [x] Change the favicon to the NPI logo.

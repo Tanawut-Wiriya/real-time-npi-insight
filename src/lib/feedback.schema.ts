@@ -13,9 +13,9 @@ export type FeedbackUpdate = z.infer<typeof feedbackUpdateSchema>;
 
 export function validateFeedbackUpdate(input: unknown): FeedbackUpdate {
   const parsed = feedbackUpdateSchema.safeParse(input);
-  if (!parsed.success) throw new Error("ข้อมูลแก้ไขไม่ถูกต้อง กรุณาตรวจสอบสองช่องและรหัสยืนยัน");
+  if (!parsed.success) throw new Error("Invalid update. Check both fields and the confirmation code.");
   if (Object.values(parsed.data.updates).some((value) => value.trimStart().startsWith("="))) {
-    throw new Error("กรุณากรอกข้อความแทนสูตร Google Sheet");
+    throw new Error("Enter text instead of a Google Sheets formula.");
   }
   return parsed.data;
 }

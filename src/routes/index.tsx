@@ -417,10 +417,10 @@ function Dashboard() {
     return (
       <div className="flex min-h-screen items-center justify-center p-6 text-center">
         <div>
-          <h2 className="text-xl font-semibold">โหลดข้อมูลไม่สำเร็จ</h2>
+          <h2 className="text-xl font-semibold">Failed to load data</h2>
           <p className="mt-2 text-sm text-muted-foreground">{(error as Error).message}</p>
           <Button onClick={() => refetch()} className="mt-4">
-            <RefreshCw className="mr-2 h-4 w-4" /> ลองอีกครั้ง
+            <RefreshCw className="mr-2 h-4 w-4" /> Try again
           </Button>
         </div>
       </div>
@@ -553,7 +553,7 @@ function Dashboard() {
               <div>
                 <h2 className="text-sm font-semibold">Projects Count by Month</h2>
                 <p className="text-[10px] text-muted-foreground">
-                  จำนวน Project ต่อเดือน · คลิกดูรายละเอียด
+                  Projects per month · Click to view details
                 </p>
               </div>
               <div className="flex gap-1 rounded-md border p-0.5">
@@ -708,7 +708,7 @@ function Dashboard() {
 
       {drillMonth && (
         <StatusDrilldownModal
-          status={`เดือน ${drillMonth}`}
+          status={`Month ${drillMonth}`}
           rows={drillMonthRows}
           onClose={() => setDrillMonth(null)}
         />
@@ -875,7 +875,7 @@ function DataTable({ rows }: { rows: NpiRow[] }) {
         <div>
           <h2 className="text-lg font-semibold">Projects List</h2>
           <p className="text-xs text-muted-foreground">
-            {rows.length.toLocaleString()} รายการ
+            {rows.length.toLocaleString()} records
           </p>
         </div>
         <Button
@@ -964,7 +964,7 @@ function DataTable({ rows }: { rows: NpiRow[] }) {
           </div>
           <div className="flex items-center justify-between border-t px-5 py-3">
             <span className="text-xs text-muted-foreground">
-              แสดง {start + 1}–{Math.min(start + pageSize, sorted.length)} จาก{" "}
+              Showing {start + 1}–{Math.min(start + pageSize, sorted.length)} of{" "}
               {sorted.length.toLocaleString()}
             </span>
             <div className="flex items-center gap-2">
@@ -974,10 +974,10 @@ function DataTable({ rows }: { rows: NpiRow[] }) {
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 disabled={safePage <= 1}
               >
-                ก่อนหน้า
+                Previous
               </Button>
               <span className="text-xs text-muted-foreground">
-                หน้า {safePage} / {totalPages}
+                Page {safePage} of {totalPages}
               </span>
               <Button
                 variant="outline"
@@ -985,7 +985,7 @@ function DataTable({ rows }: { rows: NpiRow[] }) {
                 onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
                 disabled={safePage >= totalPages}
               >
-                ถัดไป
+                Next
               </Button>
             </div>
           </div>
@@ -1024,9 +1024,9 @@ function EmptyState() {
       <div className="rounded-full bg-muted p-4">
         <Inbox className="h-6 w-6 text-muted-foreground" />
       </div>
-      <h3 className="text-base font-semibold">ไม่พบข้อมูล</h3>
+      <h3 className="text-base font-semibold">No data found</h3>
       <p className="max-w-sm text-sm text-muted-foreground">
-        ไม่มีรายการที่ตรงกับตัวกรองที่เลือก ลองปรับหรือล้างตัวกรองเพื่อดูผลลัพธ์อื่น
+        No records match the selected filters. Adjust or clear the filters to see other results.
       </p>
     </div>
   );
@@ -1099,7 +1099,7 @@ function StatusPieChart({
       <div className="mb-3">
         <h2 className="text-base font-semibold">Overall status</h2>
         <p className="text-[11px] text-muted-foreground">
-          สัดส่วนสถานะของ Projects ตามตัวกรองที่เลือก · คลิกที่ชิ้นส่วนเพื่อดูรายละเอียด
+          Project status breakdown for the selected filters · Click a slice to view details
         </p>
       </div>
       {data.length === 0 ? (
@@ -1117,7 +1117,7 @@ function StatusPieChart({
                   fontSize: 12,
                 }}
                 labelStyle={{ display: "none" }}
-                formatter={(value: number, name: string) => [`${value.toLocaleString()} รายการ`, name]}
+                formatter={(value: number, name: string) => [`${value.toLocaleString()} records`, name]}
               />
               <Legend wrapperStyle={{ fontSize: 11 }} />
               <Pie
@@ -1188,13 +1188,13 @@ function StatusDrilldownModal({
       setEditingIndex(null);
       setFeedbackDraft("");
       setRemarkDraft("");
-      setSaveNotice(`บันทึกแถว ${editingRow.No} และตรวจสอบข้อมูลจาก Google Sheet แล้ว`);
+      setSaveNotice(`Row ${editingRow.No} saved and verified in Google Sheets.`);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ["npi-data"] }),
         queryClient.invalidateQueries({ queryKey: ["recent-approvals"] }),
       ]);
     } catch {
-      setSaveError("ยังยืนยันการบันทึกไม่ได้ กรุณารีเฟรชเพื่อตรวจสอบข้อมูลก่อนลองใหม่");
+      setSaveError("Could not verify the save. Refresh and check the data before trying again.");
     } finally {
       setSaving(false);
     }
@@ -1229,8 +1229,8 @@ function StatusDrilldownModal({
           <div>
             <h3 className="text-lg font-semibold">Products — {status}</h3>
             <p className="text-xs text-muted-foreground">
-              {rows.length.toLocaleString()} รายการ · รวม QTY{" "}
-              {rows.reduce((s, r) => s + r.Quantity, 0).toLocaleString()} · รวม Revenue{" "}
+              {rows.length.toLocaleString()} records · Total QTY{" "}
+              {rows.reduce((s, r) => s + r.Quantity, 0).toLocaleString()} · Total Revenue{" "}
               {formatUsd(rows.reduce((s, r) => s + r.Revenue, 0))}
             </p>
           </div>
@@ -1287,7 +1287,7 @@ function StatusDrilldownModal({
                   {showFeedbackRemark && (
                     <>
                       <TableHead className="text-xs font-semibold uppercase tracking-wide">Remark customer feedback</TableHead>
-                      <TableHead className="text-xs font-semibold uppercase tracking-wide">แก้ไข</TableHead>
+                      <TableHead className="text-xs font-semibold uppercase tracking-wide">Edit</TableHead>
                     </>
                   )}
                 </TableRow>
@@ -1313,8 +1313,8 @@ function StatusDrilldownModal({
                       {showFeedbackRemark ? (
                         editingIndex === index ? (
                           <Select value={APPROVAL_OPTIONS.includes(feedbackDraft) ? feedbackDraft : undefined} onValueChange={setFeedbackDraft}>
-                            <SelectTrigger aria-label={`Customer feedback แถว ${r.No}`} className="min-w-40">
-                              <SelectValue placeholder="เลือกสถานะ" />
+                            <SelectTrigger aria-label={`Customer feedback for row ${r.No}`} className="min-w-40">
+                              <SelectValue placeholder="Choose a status" />
                             </SelectTrigger>
                             <SelectContent className="z-[300]">
                               {APPROVAL_OPTIONS.map((o) => (
@@ -1341,7 +1341,7 @@ function StatusDrilldownModal({
                         <TableCell className="max-w-[220px] whitespace-normal text-xs" title={r.FeedbackRemark}>
                           {editingIndex === index ? (
                             <Textarea
-                              aria-label={`Remark customer feedback แถว ${r.No}`}
+                              aria-label={`Remark customer feedback for row ${r.No}`}
                               value={remarkDraft}
                               onChange={(e) => setRemarkDraft(e.target.value)}
                               maxLength={5000}
@@ -1361,15 +1361,15 @@ function StatusDrilldownModal({
                         <TableCell>
                           {editingIndex === index ? (
                             <div className="flex items-center gap-1">
-                              <Button variant="outline" size="icon" disabled={saving} aria-label={`บันทึกแถว ${r.No}`} title="บันทึก" onClick={() => { setSaveError(""); setConfirmOpen(true); }}>
+                              <Button variant="outline" size="icon" disabled={saving} aria-label={`Save row ${r.No}`} title="Save" onClick={() => { setSaveError(""); setConfirmOpen(true); }}>
                                 <Save className="h-4 w-4" />
                               </Button>
-                              <Button variant="ghost" size="icon" disabled={saving} aria-label={`ยกเลิกแถว ${r.No}`} title="ยกเลิก" onClick={() => { setEditingIndex(null); setFeedbackDraft(""); setRemarkDraft(""); }}>
+                              <Button variant="ghost" size="icon" disabled={saving} aria-label={`Cancel row ${r.No}`} title="Cancel" onClick={() => { setEditingIndex(null); setFeedbackDraft(""); setRemarkDraft(""); }}>
                                 <X className="h-4 w-4" />
                               </Button>
                             </div>
                           ) : (
-                            <Button variant="ghost" size="icon" aria-label={`แก้ไขแถว ${r.No}`} title="แก้ไข Customer feedback และ Remark customer feedback" onClick={() => {
+                            <Button variant="ghost" size="icon" aria-label={`Edit row ${r.No}`} title="Edit Customer feedback and Remark customer feedback" onClick={() => {
                               setSaveNotice("");
                               setEditingIndex(index);
                               setFeedbackDraft(r.CustomerFeedback);
@@ -1486,9 +1486,9 @@ function FeedbackChart({
       <div className="mb-3">
         <h2 className="text-base font-semibold">Customer Feedback</h2>
         <p className="text-[11px] text-muted-foreground">
-          สัดส่วน Customer Feedback ตามตัวกรองที่เลือก · คลิกที่ชิ้นส่วนเพื่อดูรายละเอียด
+          Customer feedback breakdown for the selected filters · Click a slice to view details
           {totalRevenue > 0 && (
-            <span className="ml-1">· รวม Revenue {formatUsd(totalRevenue)}</span>
+            <span className="ml-1">· Total Revenue {formatUsd(totalRevenue)}</span>
           )}
         </p>
       </div>
@@ -1509,7 +1509,7 @@ function FeedbackChart({
                 labelStyle={{ display: "none" }}
                 formatter={(value: number, name: string, props: { payload?: { revenue?: number } }) => {
                   const revenue = props?.payload?.revenue ?? 0;
-                  return [`${value.toLocaleString()} รายการ · Revenue ${formatUsd(revenue)}`, name];
+                  return [`${value.toLocaleString()} records · Revenue ${formatUsd(revenue)}`, name];
                 }}
               />
               <Legend wrapperStyle={{ fontSize: 11 }} />
@@ -1597,7 +1597,7 @@ function DeliveredShipmentChart({
         <div>
           <h2 className="text-base font-semibold">OTD</h2>
           <p className="text-[11px] text-muted-foreground">
-            สรุปรวมทั้งปี · เปรียบเทียบ On-time กับ Delay · คลิกที่ชิ้นส่วนเพื่อดูรายละเอียด
+            Full-year summary · On-time vs. Delay · Click a slice to view details
           </p>
         </div>
       </div>
@@ -1616,7 +1616,7 @@ function DeliveredShipmentChart({
                   fontSize: 12,
                 }}
                 labelStyle={{ display: "none" }}
-                formatter={(value: number, name: string) => [`${value.toLocaleString()} รายการ`, name]}
+                formatter={(value: number, name: string) => [`${value.toLocaleString()} records`, name]}
               />
               <Legend wrapperStyle={{ fontSize: 11 }} />
               <Pie
@@ -1724,10 +1724,10 @@ function AsmlDashboard() {
     return (
       <div className="flex min-h-[60vh] items-center justify-center p-6 text-center">
         <div>
-          <h2 className="text-xl font-semibold">โหลดข้อมูลไม่สำเร็จ</h2>
+          <h2 className="text-xl font-semibold">Failed to load data</h2>
           <p className="mt-2 text-sm text-muted-foreground">{(error as Error).message}</p>
           <Button onClick={() => refetch()} className="mt-4">
-            <RefreshCw className="mr-2 h-4 w-4" /> ลองอีกครั้ง
+            <RefreshCw className="mr-2 h-4 w-4" /> Try again
           </Button>
         </div>
       </div>
@@ -1781,7 +1781,7 @@ function AsmlDashboard() {
               <div>
                 <h2 className="text-lg font-semibold">Products by Plan Month</h2>
                 <p className="text-xs text-muted-foreground">
-                  จำนวน Product แยกตาม YearMonth ตามตัวกรองที่เลือก
+                  Products by YearMonth for the selected filters
                 </p>
               </div>
               <div className="flex gap-1 rounded-md border p-0.5">
@@ -1885,7 +1885,7 @@ function AsmlStatusPieChart({ rows }: { rows: AsmlRow[] }) {
       <div className="mb-4">
         <h2 className="text-lg font-semibold">Status of projects</h2>
         <p className="text-xs text-muted-foreground">
-          สัดส่วนสถานะของ Product ตามตัวกรองที่เลือก
+          Product status breakdown for the selected filters
         </p>
       </div>
       {data.length === 0 ? (
@@ -1902,7 +1902,7 @@ function AsmlStatusPieChart({ rows }: { rows: AsmlRow[] }) {
                   fontFamily: "Kanit",
                 }}
                 labelStyle={{ display: "none" }}
-                formatter={(value: number, name: string) => [`${value.toLocaleString()} รายการ`, name]}
+                formatter={(value: number, name: string) => [`${value.toLocaleString()} records`, name]}
               />
               <Legend />
               <Pie
@@ -1940,7 +1940,7 @@ function AsmlTable({ rows }: { rows: AsmlRow[] }) {
       <div className="flex items-center justify-between border-b px-5 py-4">
         <div>
           <h2 className="text-lg font-semibold">Filtered Records</h2>
-          <p className="text-xs text-muted-foreground">{rows.length.toLocaleString()} รายการ</p>
+          <p className="text-xs text-muted-foreground">{rows.length.toLocaleString()} records</p>
         </div>
       </div>
       {rows.length === 0 ? (
@@ -1984,17 +1984,17 @@ function AsmlTable({ rows }: { rows: AsmlRow[] }) {
           </div>
           <div className="flex items-center justify-between border-t px-5 py-3">
             <span className="text-xs text-muted-foreground">
-              แสดง {start + 1}–{Math.min(start + pageSize, rows.length)} จาก {rows.length.toLocaleString()}
+              Showing {start + 1}–{Math.min(start + pageSize, rows.length)} of {rows.length.toLocaleString()}
             </span>
             <div className="flex items-center gap-2">
               <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage <= 1}>
-                ก่อนหน้า
+                Previous
               </Button>
               <span className="text-xs text-muted-foreground">
-                หน้า {safePage} / {totalPages}
+                Page {safePage} of {totalPages}
               </span>
               <Button variant="outline" size="sm" onClick={() => setPage((p) => Math.min(totalPages, p + 1))} disabled={safePage >= totalPages}>
-                ถัดไป
+                Next
               </Button>
             </div>
           </div>
