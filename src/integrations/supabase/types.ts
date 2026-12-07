@@ -36,6 +36,28 @@ export type Database = {
         }
         Relationships: []
       }
+      recent_rev_approvals: {
+        Row: {
+          approved_at: string
+          feedback: string
+          kind: string
+          row_no: number
+        }
+        ComputedFields: never
+        Insert: {
+          approved_at?: string
+          feedback?: string
+          kind?: string
+          row_no: number
+        }
+        Update: {
+          approved_at?: string
+          feedback?: string
+          kind?: string
+          row_no?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

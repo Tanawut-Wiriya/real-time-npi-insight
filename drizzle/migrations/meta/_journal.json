@@ -15,6 +15,13 @@
       "when": 1794453531341,
       "tag": "0001_recent_approvals_kind",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796639179872,
+      "tag": "0002_create_recent_rev_approvals",
+      "breakpoints": true
     }
   ]
 }
