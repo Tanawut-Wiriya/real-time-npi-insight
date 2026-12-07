@@ -21,6 +21,7 @@ export type Database = {
           kind: string
           row_no: number
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string
           feedback?: string
