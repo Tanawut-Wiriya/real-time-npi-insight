@@ -3,6 +3,7 @@ import { z } from "zod";
 export const feedbackUpdateSchema = z.object({
   no: z.number().int().positive(),
   token: z.string().min(1).max(4096),
+  source: z.enum(["npi", "rev"]).default("npi"),
   updates: z.object({
     "Customer feedback": z.string().max(200),
     "Remark customer feedback": z.string().max(5000),

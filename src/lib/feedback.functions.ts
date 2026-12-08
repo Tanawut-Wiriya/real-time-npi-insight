@@ -15,9 +15,17 @@ export const updateCustomerFeedback = createServerFn({ method: "POST" })
       const kind = isWaitingFeedback(feedback) ? "remark" : "approval";
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        await supabaseAdmin.from("recent_approvals").upsert({
-          row_no: data.no, feedback, approved_at: new Date().toISOString(), kind,
-        });
+        const approval = {
+          row_no: data.no,
+          feedback,
+          approved_at: new Date().toISOString(),
+          kind,
+        };
+        if (data.source === "rev") {
+          await supabaseAdmin.from("recent_rev_approvals").upsert(approval);
+        } else {
+          await supabaseAdmin.from("recent_approvals").upsert(approval);
+        }
       } catch {
         // Sheet is the source of truth; history is best-effort.
       }

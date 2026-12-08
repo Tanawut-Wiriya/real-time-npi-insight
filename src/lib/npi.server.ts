@@ -51,7 +51,7 @@ function clean(value: unknown): string {
   return String(value).replace(/^[:\s-]+/, "").trim() || "-";
 }
 
-async function fetchAll(): Promise<{ rawData: RawRow[]; asmlRawData: RawRow[] }> {
+async function fetchAll(): Promise<{ rawData: RawRow[]; revRawData: RawRow[]; asmlRawData: RawRow[] }> {
   const response = await fetch(DATA_URL, {
     redirect: "follow",
     headers: { Accept: "application/json" },
@@ -81,18 +81,20 @@ async function fetchAll(): Promise<{ rawData: RawRow[]; asmlRawData: RawRow[] }>
     throw new Error("Google Apps Script returned invalid JSON.");
   }
 
-  if (Array.isArray(json)) return { rawData: json as RawRow[], asmlRawData: [] };
+  if (Array.isArray(json)) return { rawData: json as RawRow[], revRawData: [], asmlRawData: [] };
   if (!json || typeof json !== "object") {
     throw new Error("Google Apps Script returned an invalid data structure.");
   }
 
   const object = json as Record<string, unknown>;
+  const revRows = object.revRawData ?? object.REVrawData;
   if (typeof object.error === "string") {
     throw new Error("Google Apps Script returned an error. Check the deployment and try again.");
   }
 
   return {
     rawData: Array.isArray(object.rawData) ? (object.rawData as RawRow[]) : [],
+    revRawData: Array.isArray(revRows) ? (revRows as RawRow[]) : [],
     asmlRawData: Array.isArray(object.asmlRawData) ? (object.asmlRawData as RawRow[]) : [],
   };
 }
@@ -104,8 +106,7 @@ function pick(r: RawRow, ...keys: string[]): unknown {
   return undefined;
 }
 
-export async function fetchNpiData(): Promise<NpiRow[]> {
-  const { rawData } = await fetchAll();
+function mapNpiRows(rawData: RawRow[]): NpiRow[] {
   return rawData.map((r) => ({
     No: Number(pick(r, "No", "no")) || 0,
     Product: String(pick(r, "Product", "product") ?? ""),
@@ -140,6 +141,16 @@ export async function fetchNpiData(): Promise<NpiRow[]> {
     ),
     Shipment: formatDate(pick(r, "Shipment", "shipment")),
   }));
+}
+
+export async function fetchNpiData(): Promise<NpiRow[]> {
+  const { rawData } = await fetchAll();
+  return mapNpiRows(rawData);
+}
+
+export async function fetchRevData(): Promise<NpiRow[]> {
+  const { revRawData } = await fetchAll();
+  return mapNpiRows(revRawData);
 }
 
 function planYearMonth(date: string): string {

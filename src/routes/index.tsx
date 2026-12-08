@@ -41,7 +41,7 @@ import {
   X,
 } from "lucide-react";
 import * as XLSX from "xlsx";
-import { getNpiData, getAsmlData, type NpiRow, type AsmlRow } from "@/lib/npi.functions";
+import { getNpiData, getRevData, getAsmlData, type NpiRow, type AsmlRow } from "@/lib/npi.functions";
 import {
   Select,
   SelectContent,
@@ -74,15 +74,23 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 
-const recentApprovalsQuery = queryOptions({
-  queryKey: ["recent-approvals"],
-  queryFn: () => getRecentApprovals(),
+type DashboardSource = "npi" | "rev";
+
+const recentApprovalsQuery = (source: DashboardSource) => queryOptions({
+  queryKey: ["recent-approvals", source],
+  queryFn: () => getRecentApprovals({ data: source }),
   staleTime: 60_000,
 });
 
 const npiQuery = queryOptions({
   queryKey: ["npi-data"],
   queryFn: () => getNpiData(),
+  staleTime: 60_000,
+});
+
+const revQuery = queryOptions({
+  queryKey: ["rev-data"],
+  queryFn: () => getRevData(),
   staleTime: 60_000,
 });
 
@@ -177,7 +185,7 @@ function shortMonthLabel(value: unknown) {
 }
 
 function DashboardPage() {
-  const [view, setView] = useState<"npi" | "asml">("npi");
+  const [view, setView] = useState<"npi" | "rev" | "asml">("npi");
   return (
     <div className="min-h-screen bg-background">
       <div className="mx-auto flex max-w-[1400px] justify-end px-6 pt-4">
@@ -202,15 +210,25 @@ function DashboardPage() {
           >
             ASML Dashboard
           </button>
+          <button
+            onClick={() => setView("rev")}
+            className={`rounded px-3 py-1 text-xs font-medium transition ${
+              view === "rev"
+                ? "bg-primary text-primary-foreground"
+                : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            REV Dashboard
+          </button>
         </div>
       </div>
-      {view === "npi" ? <Dashboard /> : <AsmlDashboard />}
+      {view === "asml" ? <AsmlDashboard /> : <Dashboard key={view} source={view} />}
     </div>
   );
 }
 
-function Dashboard() {
-  const { data, isFetching, isLoading, refetch, error } = useQuery(npiQuery);
+function Dashboard({ source }: { source: DashboardSource }) {
+  const { data, isFetching, isLoading, refetch, error } = useQuery(source === "rev" ? revQuery : npiQuery);
   const rows: NpiRow[] = data ?? [];
 
   const [year, setYear] = useState<string>(ALL);
@@ -339,7 +357,7 @@ function Dashboard() {
     () => yearRows.filter((r) => /^w\.?customer$/i.test(r.CustomerFeedback.trim())),
     [yearRows],
   );
-  const { data: recentApprovals = [] } = useQuery(recentApprovalsQuery);
+  const { data: recentApprovals = [] } = useQuery(recentApprovalsQuery(source));
   const recentApprovalMap = useMemo(() => {
     const m = new Map<number, { at: string; kind: string }>();
     for (const a of recentApprovals) m.set(a.row_no, { at: a.approved_at, kind: a.kind });
@@ -433,10 +451,10 @@ function Dashboard() {
         <div className="mx-auto flex max-w-[1400px] flex-col gap-1 px-6 py-5 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">
-              Product NPI Analytics
+              {source === "rev" ? "REV Dashboard" : "Product NPI Analytics"}
             </h1>
             <p className="text-sm text-muted-foreground">
-              Real-time dashboard for New Product Introduction
+              {source === "rev" ? "Real-time analytics for REV projects" : "Real-time dashboard for New Product Introduction"}
             </p>
           </div>
           <Button
@@ -669,6 +687,7 @@ function Dashboard() {
           status="Wait Approval (w.customer)"
           rows={waitApprovalModalRows}
           recentApprovals={recentApprovalMap}
+          source={source}
           showFeedbackRemark
           onClose={() => setShowWaitApproval(false)}
         />
@@ -1156,12 +1175,14 @@ function StatusDrilldownModal({
   onClose,
   showFeedbackRemark = false,
   recentApprovals,
+  source = "npi",
 }: {
   status: string;
   rows: NpiRow[];
   onClose: () => void;
   showFeedbackRemark?: boolean;
   recentApprovals?: Map<number, { at: string; kind: string }>;
+  source?: DashboardSource;
 }) {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [feedbackDraft, setFeedbackDraft] = useState("");
@@ -1182,7 +1203,7 @@ function StatusDrilldownModal({
       const result = await saveFeedback({ data: { no: editingRow.No, token, updates: {
         "Customer feedback": feedbackDraft,
         "Remark customer feedback": remarkDraft,
-      } } });
+      }, source } });
       if (!result.ok) { setSaveError(result.message); return; }
       setConfirmOpen(false);
       setEditingIndex(null);
@@ -1190,8 +1211,8 @@ function StatusDrilldownModal({
       setRemarkDraft("");
       setSaveNotice(`Row ${editingRow.No} saved and verified in Google Sheets.`);
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["npi-data"] }),
-        queryClient.invalidateQueries({ queryKey: ["recent-approvals"] }),
+        queryClient.invalidateQueries({ queryKey: [source === "rev" ? "rev-data" : "npi-data"] }),
+        queryClient.invalidateQueries({ queryKey: ["recent-approvals", source] }),
       ]);
     } catch {
       setSaveError("Could not verify the save. Refresh and check the data before trying again.");

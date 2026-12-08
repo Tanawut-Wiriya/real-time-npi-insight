@@ -1,4 +1,4 @@
-import { DATA_URL, fetchNpiData } from "./npi.server";
+import { DATA_URL, fetchNpiData, fetchRevData } from "./npi.server";
 import { validateFeedbackUpdate } from "./feedback.schema";
 
 type SaveResult = { ok: true } | { ok: false; message: string };
@@ -8,14 +8,20 @@ type SaveResult = { ok: true } | { ok: false; message: string };
 export async function saveFeedback(input: unknown): Promise<SaveResult> {
   const data = validateFeedbackUpdate(input);
   try {
-    const before = await fetchNpiData();
+    const fetchRows = data.source === "rev" ? fetchRevData : fetchNpiData;
+    const before = await fetchRows();
     if (before.filter((row) => row.No === data.no).length !== 1) {
       return { ok: false, message: "Could not find exactly one matching row number. Refresh the data." };
     }
     const response = await fetch(DATA_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify(data),
+      body: JSON.stringify({
+        no: data.no,
+        sheet: data.source === "rev" ? "REV Raw Data" : "Raw Data",
+        token: data.token,
+        updates: data.updates,
+      }),
       redirect: "follow",
       signal: AbortSignal.timeout(30_000),
     });
@@ -33,7 +39,7 @@ export async function saveFeedback(input: unknown): Promise<SaveResult> {
     if (payload.ok !== true || payload.error) {
       return { ok: false, message: "Save failed. Check the doPost handler, the Raw data tab, and the column headers in Google Sheets." };
     }
-    const after = await fetchNpiData();
+    const after = await fetchRows();
     const saved = after.find((row) => row.No === data.no);
     const expectedFeedback = data.updates["Customer feedback"].replace(/^[:\s]+/, "").trim();
     const expectedRemark = data.updates["Remark customer feedback"].trim();
