@@ -19,6 +19,11 @@ describe("Wait Approval write rules", () => {
     expect(validateFeedbackUpdate(input).updates).toEqual({ "Customer feedback": "Approved", "Remark customer feedback": "Confirmed" });
     expect(() => validateFeedbackUpdate({ ...input, updates: { ...input.updates, Revenue: 100 } })).toThrow();
   });
+  test("limits the target sheet to NPI or REV", () => {
+    expect(validateFeedbackUpdate(input).source).toBe("npi");
+    expect(validateFeedbackUpdate({ ...input, source: "rev" }).source).toBe("rev");
+    expect(() => validateFeedbackUpdate({ ...input, source: "Other Sheet" })).toThrow();
+  });
   test("requires a passcode before writing", () => {
     expect(() => validateFeedbackUpdate({ ...input, token: "" })).toThrow();
   });

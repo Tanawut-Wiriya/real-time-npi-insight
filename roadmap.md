@@ -7,6 +7,9 @@
 - [x] Keep rows in their source order after Approval changes.
 - [x] Use gray highlights for recently changed Update version, Reject, and Stop Business rows.
 - [x] Change the favicon to the NPI logo.
-- [ ] Add a REV Dashboard using the `REVrawData` list from the shared Apps Script endpoint.
-- [ ] Enable REV Wait Approval edits, read-back confirmation, and isolated seven-day edit history.
-- [ ] Verify the REV dashboard and Wait Approval save flow in the live preview.
+
+# REV Dashboard
+- [x] Add a REV Dashboard using the `REVrawData` list from the shared Apps Script endpoint.
+- [x] Enable REV Wait Approval edits, read-back confirmation, and isolated seven-day edit history.
+- [x] Verify REV data loading and navigation in the live preview.
+- [ ] Verify a real REV Wait Approval save — requires confirmation that deployed `doPost` routes the `sheet` field and a W.Customer row.

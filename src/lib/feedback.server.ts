@@ -8,10 +8,11 @@ type SaveResult = { ok: true } | { ok: false; message: string };
 export async function saveFeedback(input: unknown): Promise<SaveResult> {
   const data = validateFeedbackUpdate(input);
   try {
+    const targetTab = data.source === "rev" ? "REV Raw Data" : "Raw Data";
     const fetchRows = data.source === "rev" ? fetchRevData : fetchNpiData;
     const before = await fetchRows();
     if (before.filter((row) => row.No === data.no).length !== 1) {
-      return { ok: false, message: "Could not find exactly one matching row number. Refresh the data." };
+      return { ok: false, message: `Could not find exactly one matching row number in ${targetTab}. Refresh the data.` };
     }
     const response = await fetch(DATA_URL, {
       method: "POST",
@@ -37,7 +38,7 @@ export async function saveFeedback(input: unknown): Promise<SaveResult> {
       return { ok: false, message: "Invalid confirmation code, or WRITE_TOKEN is not configured in Google Apps Script." };
     }
     if (payload.ok !== true || payload.error) {
-      return { ok: false, message: "Save failed. Check the doPost handler, the Raw data tab, and the column headers in Google Sheets." };
+      return { ok: false, message: `Save failed. Check the doPost handler, the ${targetTab} tab, and the column headers in Google Sheets.` };
     }
     const after = await fetchRows();
     const saved = after.find((row) => row.No === data.no);
