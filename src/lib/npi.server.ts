@@ -1,4 +1,4 @@
-import type { AsmlRow, NpiRow } from "./npi.types";
+import type { NpiRow } from "./npi.types";
 
 export const DATA_URL =
   "https://script.google.com/macros/s/AKfycbwuQCRSkSzCm1JwixbYbJOQNAWRudA1CgI_vQGeA20VdoOFAwXnesyaoui6zG88n7P5gA/exec";
@@ -51,7 +51,7 @@ function clean(value: unknown): string {
   return String(value).replace(/^[:\s-]+/, "").trim() || "-";
 }
 
-async function fetchAll(): Promise<{ rawData: RawRow[]; revRawData: RawRow[]; asmlRawData: RawRow[] }> {
+async function fetchAll(): Promise<{ rawData: RawRow[]; revRawData: RawRow[] }> {
   const response = await fetch(DATA_URL, {
     redirect: "follow",
     headers: { Accept: "application/json" },
@@ -81,7 +81,7 @@ async function fetchAll(): Promise<{ rawData: RawRow[]; revRawData: RawRow[]; as
     throw new Error("Google Apps Script returned invalid JSON.");
   }
 
-  if (Array.isArray(json)) return { rawData: json as RawRow[], revRawData: [], asmlRawData: [] };
+  if (Array.isArray(json)) return { rawData: json as RawRow[], revRawData: [] };
   if (!json || typeof json !== "object") {
     throw new Error("Google Apps Script returned an invalid data structure.");
   }
@@ -95,7 +95,6 @@ async function fetchAll(): Promise<{ rawData: RawRow[]; revRawData: RawRow[]; as
   return {
     rawData: Array.isArray(object.rawData) ? (object.rawData as RawRow[]) : [],
     revRawData: Array.isArray(revRows) ? (revRows as RawRow[]) : [],
-    asmlRawData: Array.isArray(object.asmlRawData) ? (object.asmlRawData as RawRow[]) : [],
   };
 }
 
@@ -151,40 +150,4 @@ export async function fetchNpiData(): Promise<NpiRow[]> {
 export async function fetchRevData(): Promise<NpiRow[]> {
   const { revRawData } = await fetchAll();
   return mapNpiRows(revRawData);
-}
-
-function planYearMonth(date: string): string {
-  const match = date.match(/^(\d{4})-(\d{2})/);
-  return match ? `${match[1]}-${match[2]}` : "";
-}
-
-export async function fetchAsmlData(): Promise<AsmlRow[]> {
-  const { asmlRawData } = await fetchAll();
-  return asmlRawData.map((r) => {
-    const rawPlan = pick(r, "Plan", "plan");
-    let plan = "";
-    let yearMonth = "";
-    if (
-      typeof rawPlan === "number" ||
-      (typeof rawPlan === "string" && /\d{4}-\d{2}/.test(rawPlan))
-    ) {
-      plan = formatDate(rawPlan);
-      yearMonth = planYearMonth(plan);
-    } else if (rawPlan != null) {
-      plan = String(rawPlan).trim();
-      yearMonth = plan;
-    }
-    return {
-      No: Number(pick(r, "No", "no")) || 0,
-      Product: String(pick(r, "Product", "product") ?? ""),
-      Description: String(pick(r, "Description", "description") ?? ""),
-      Article: (pick(r, "Article", "article") as string | number) ?? "",
-      Status: clean(pick(r, "Status", "status")),
-      Plan: plan,
-      PlanYearMonth: yearMonth,
-      PlanYear: yearMonth && /^\d{4}/.test(yearMonth) ? Number(yearMonth.slice(0, 4)) : 0,
-      Quantity: Number(pick(r, "Quantity", "quantity")) || 0,
-      Remark: String(pick(r, "Remark", "remark") ?? "").trim(),
-    };
-  });
 }

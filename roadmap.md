@@ -13,3 +13,6 @@
 - [x] Enable REV Wait Approval edits, read-back confirmation, and isolated seven-day edit history.
 - [x] Verify REV data loading and navigation in the live preview.
 - [ ] Verify a real REV Wait Approval save — requires confirmation that deployed `doPost` routes the `sheet` field and a W.Customer row.
+
+# ASML Dashboard removal
+- [x] Remove the ASML Dashboard page, navigation button, and dashboard-only data wiring while preserving NPI and REV dashboards.

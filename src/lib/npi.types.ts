@@ -19,16 +19,3 @@ export interface NpiRow {
   Shipment: string;
   Revenue: number;
 }
-
-export interface AsmlRow {
-  No: number;
-  Product: string;
-  Description: string;
-  Article: string | number;
-  Status: string;
-  Plan: string;
-  PlanYearMonth: string;
-  PlanYear: number;
-  Quantity: number;
-  Remark: string;
-}
