@@ -3,7 +3,7 @@ import { afterEach, describe, expect, mock, test } from "bun:test";
 import { validateFeedbackUpdate } from "../src/lib/feedback.schema";
 import { saveFeedback } from "../src/lib/feedback.server";
 
-const input = { no: 1, token: "test-only-passcode", updates: {
+const input = { no: 1, token: "test-only-passcode", source: "npi" as const, updates: {
   "Customer feedback": "Approved",
   "Remark customer feedback": "Confirmed",
 } };
@@ -23,6 +23,7 @@ describe("Wait Approval write rules", () => {
     expect(validateFeedbackUpdate(input).source).toBe("npi");
     expect(validateFeedbackUpdate({ ...input, source: "rev" }).source).toBe("rev");
     expect(() => validateFeedbackUpdate({ ...input, source: "Other Sheet" })).toThrow();
+    expect(() => validateFeedbackUpdate({ no: input.no, token: input.token, updates: input.updates })).toThrow();
   });
   test("requires a passcode before writing", () => {
     expect(() => validateFeedbackUpdate({ ...input, token: "" })).toThrow();
@@ -39,7 +40,12 @@ describe("Wait Approval write rules", () => {
     }) as typeof fetch;
     expect(await saveFeedback(input)).toEqual({ ok: true });
     expect(calls).toHaveLength(3);
-    expect(JSON.parse(String(calls[1]?.body))).toEqual({ ...input, sheet: "Raw Data" });
+    expect(JSON.parse(String(calls[1]?.body))).toEqual({
+      no: input.no,
+      token: input.token,
+      updates: input.updates,
+      sheet: "Raw Data",
+    });
     expect(calls[1]?.redirect).toBe("follow");
   });
   test("wrong passcodes produce no successful save", async () => {

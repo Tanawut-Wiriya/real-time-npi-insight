@@ -11,6 +11,7 @@
 # REV Dashboard
 - [x] Add a REV Dashboard using the `REVrawData` list from the shared Apps Script endpoint.
 - [x] Enable REV Wait Approval edits, read-back confirmation, and isolated seven-day edit history.
+- [x] Preserve the selected dashboard source from every modal entry point and reject edits without an explicit source.
 - [x] Verify REV data loading and navigation in the live preview.
 - [ ] Verify a real REV Wait Approval save — requires confirmation that deployed `doPost` routes the `sheet` field and a W.Customer row.
 

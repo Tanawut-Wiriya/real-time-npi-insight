@@ -652,6 +652,7 @@ function Dashboard({ source }: { source: DashboardSource }) {
         <StatusDrilldownModal
           status="In Progress"
           rows={inProgressRows}
+          source={source}
           onClose={() => setShowInProgress(false)}
         />
       )}
@@ -660,6 +661,7 @@ function Dashboard({ source }: { source: DashboardSource }) {
         <StatusDrilldownModal
           status="In Production"
           rows={inProductionRows}
+          source={source}
           onClose={() => setShowInProduction(false)}
         />
       )}
@@ -679,6 +681,7 @@ function Dashboard({ source }: { source: DashboardSource }) {
         <StatusDrilldownModal
           status="Total Projects"
           rows={yearRows}
+          source={source}
           onClose={() => setShowTotal(false)}
         />
       )}
@@ -695,6 +698,7 @@ function Dashboard({ source }: { source: DashboardSource }) {
                   : "Delivered — No date"
           }
           rows={deliveredDrillRows}
+          source={source}
           onClose={() => setShowDelivered(false)}
         />
       )}
@@ -703,6 +707,7 @@ function Dashboard({ source }: { source: DashboardSource }) {
         <StatusDrilldownModal
           status={drillStatus}
           rows={drillRows}
+          source={source}
           onClose={() => setDrillStatus(null)}
         />
       )}
@@ -711,6 +716,7 @@ function Dashboard({ source }: { source: DashboardSource }) {
         <StatusDrilldownModal
           status={`Month ${drillMonth}`}
           rows={drillMonthRows}
+          source={source}
           onClose={() => setDrillMonth(null)}
         />
       )}
@@ -719,6 +725,8 @@ function Dashboard({ source }: { source: DashboardSource }) {
         <StatusDrilldownModal
           status={`Feedback: ${drillFeedback}`}
           rows={drillFeedbackRows}
+          recentApprovals={recentApprovalMap}
+          source={source}
           showFeedbackRemark
           onClose={() => setDrillFeedback(null)}
         />
@@ -1157,14 +1165,14 @@ function StatusDrilldownModal({
   onClose,
   showFeedbackRemark = false,
   recentApprovals,
-  source = "npi",
+  source,
 }: {
   status: string;
   rows: NpiRow[];
   onClose: () => void;
   showFeedbackRemark?: boolean;
   recentApprovals?: Map<number, { at: string; kind: string }>;
-  source?: DashboardSource;
+  source: DashboardSource;
 }) {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
   const [feedbackDraft, setFeedbackDraft] = useState("");
